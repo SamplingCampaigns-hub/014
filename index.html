@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Listerine Sampling Enterprise v2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Lexend', sans-serif; background-color: #f8faff; -webkit-tap-highlight-color: transparent; }
+        .bg-purple-primary { background: linear-gradient(135deg, #6d28d9 0%, #4c1d95 100%); }
+        .glass-container { background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(20px); border: 1px solid rgba(109, 40, 217, 0.1); }
+        .hidden { display: none !important; }
+        .success-bounce { animation: bounceIn 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55); }
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); opacity: 1; }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); }
+        }
+        input:focus, select:focus { border-color: #6d28d9; outline: none; }
+    </style>
+</head>
+<body class="min-h-screen flex justify-center items-start bg-slate-100">
+
+    <div id="app" class="w-full max-w-md min-h-screen bg-white shadow-2xl flex flex-col relative overflow-hidden">
+        
+        <!-- Màn hình chờ hệ thống (Loading) -->
+        <div id="view-loading" class="fixed inset-0 z-[100] bg-white/95 flex flex-col items-center justify-center hidden">
+            <div class="w-14 h-14 border-4 border-purple-600 border-t-transparent rounded-full animate-spin mb-6"></div>
+            <p id="loading-text" class="text-purple-900 font-extrabold text-sm uppercase tracking-[0.2em] italic text-center px-10">Đang xử lý dữ liệu...</p>
+        </div>
+
+        <!-- Header -->
+        <header class="bg-purple-primary p-10 text-center text-white rounded-b-[3.5rem] shadow-2xl z-10">
+            <div id="logo-trigger" class="text-4xl font-black italic tracking-tighter mb-2 cursor-pointer select-none active:scale-95 transition-transform">LISTERINE®</div>
+            <p class="text-purple-100 text-[10px] font-bold uppercase tracking-[0.4em]">BÍNH NGỌ KHỎE XINH-ĂN TẾT HẾT MÌNH</p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-grow p-6 -mt-10 z-20">
+            
+            <!-- View 1: Form Đăng Ký -->
+            <div id="view-register" class="glass-container rounded-[3rem] p-8 shadow-2xl animate-in fade-in slide-in-from-bottom-5 duration-500">
+                <div class="text-center mb-8">
+                    <h1 class="text-2xl font-black text-slate-800 uppercase italic leading-tight">Đăng Ký Nhận ngay Quà tặng 100ml</h1>
+                    <div class="mt-3 inline-flex items-center gap-2 px-4 py-1.5 bg-purple-50 rounded-full text-purple-700 text-[11px] font-extrabold border border-purple-100">
+                        <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                        <span id="store-name-display">Xác định địa điểm...</span>
+                    </div>
+                </div>
+
+                <form id="reg-form" class="space-y-5">
+                    <div>
+                        <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block ml-1">Số điện thoại <span class="text-red-500 font-bold">*</span></label>
+                        <input required type="tel" id="input-phone" placeholder="090xxxxxxx" 
+                            class="w-full px-6 py-4 bg-slate-50 rounded-2xl border-2 border-transparent focus:border-purple-600 focus:bg-white transition-all font-bold text-slate-800 shadow-sm outline-none text-lg">
+                    </div>
+                    
+                    <div>
+                        <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block ml-1">Email</label>
+                        <input type="email" id="input-email" placeholder="email@example.com" 
+                            class="w-full px-6 py-4 bg-slate-50 rounded-2xl border-2 border-transparent focus:border-purple-600 focus:bg-white transition-all font-bold text-slate-800 shadow-sm outline-none text-lg">
+                    </div>
+
+                    <div>
+                        <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block ml-1">Tuổi <span class="text-red-500 font-bold">*</span></label>
+                        <select required id="input-age" 
+                            class="w-full px-6 py-4 bg-slate-50 rounded-2xl border-2 border-transparent focus:border-purple-600 focus:bg-white transition-all font-bold text-slate-800 shadow-sm outline-none appearance-none text-lg">
+                            <option value="">Chọn độ tuổi</option>
+                            <option value="Dưới 18">Dưới 18</option>
+                            <option value="18 - 25">18 - 25</option>
+                            <option value="26 - 35">26 - 35</option>
+                            <option value="Trên 35">Trên 35</option>
+                        </select>
+                    </div>
+
+                    <div id="msg-error" class="hidden p-4 bg-red-50 text-red-600 text-[11px] font-bold rounded-2xl border border-red-100 text-center italic leading-relaxed"></div>
+
+                    <button type="submit" id="btn-submit" 
+                        class="w-full bg-purple-primary text-white py-6 rounded-2xl font-black text-xl shadow-xl shadow-purple-200 active:scale-[0.97] transition-all uppercase tracking-wider">
+                        Xác Nhận Đăng Ký
+                    </button>
+                </form>
+            </div>
+
+            <!-- View 2: Thành Công (Màn hình thông báo) -->
+            <div id="view-success" class="hidden glass-container rounded-[3rem] p-10 shadow-2xl text-center success-bounce">
+                <div class="w-24 h-24 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-8 ring-8 ring-green-50/50">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                </div>
+                <h2 class="text-2xl font-black text-slate-800 mb-2 uppercase italic leading-none">Đăng Ký Thành Công</h2>
+                <p class="text-slate-500 text-xs mb-8 leading-relaxed font-medium">Chúc mừng bạn đã nhận được quà tặng từ Listerine. Hãy đưa mã này cho nhân viên.</p>
+                
+                <div class="bg-slate-50 rounded-[2.5rem] p-10 mb-8 border border-purple-100 shadow-inner relative overflow-hidden ring-4 ring-purple-50">
+                    <div class="absolute top-0 left-0 w-full h-1.5 bg-purple-600"></div>
+                    <p class="text-[10px] font-black text-purple-400 uppercase mb-3 tracking-[0.4em]">Mã xác nhận của bạn</p>
+                    <p id="display-code" class="text-5xl font-black text-purple-900 font-mono tracking-tighter uppercase italic">-----</p>
+                </div>
+
+                <div class="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-6 italic">Trạm: <span id="success-store-name" class="text-purple-600">...</span></div>
+                
+                <div class="flex items-center justify-center gap-2 text-[10px] text-green-600 font-bold uppercase tracking-tighter bg-green-50 py-2.5 rounded-full border border-green-100">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+                    Đã lưu trên máy chủ Google an toàn
+                </div>
+            </div>
+        </main>
+
+        <!-- Admin Dashboard -->
+        <div id="view-admin" class="hidden fixed inset-0 z-[120] bg-slate-100 flex flex-col p-4 md:p-6 overflow-hidden">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-6 gap-4">
+                <div>
+                    <h2 class="text-2xl font-black text-purple-950 uppercase italic leading-none">Dữ liệu Realtime</h2>
+                    <p id="admin-count" class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mt-2">Đang tải báo cáo...</p>
+                </div>
+                <div class="flex gap-2 w-full md:w-auto">
+                    <button id="btn-export" class="flex-1 md:flex-none bg-green-600 text-white px-5 py-3 rounded-xl font-black text-[10px] uppercase shadow-lg shadow-green-100 active:scale-95 transition-all">Xuất File Excel</button>
+                    <button id="btn-close-admin" class="flex-1 md:flex-none bg-white border border-slate-200 px-5 py-3 rounded-xl font-black text-[10px] text-slate-500 uppercase active:scale-95 transition-all">Quay lại</button>
+                </div>
+            </div>
+            
+            <div class="bg-white flex-grow rounded-[2.5rem] shadow-2xl border border-slate-100 overflow-hidden flex flex-col">
+                <div class="overflow-x-auto flex-grow">
+                    <table class="w-full text-left text-[11px] border-collapse min-w-[700px]">
+                        <thead class="bg-slate-50 sticky top-0 border-b border-slate-200 z-10">
+                            <tr>
+                                <th class="p-4 font-black text-slate-400 uppercase tracking-widest">Thời gian</th>
+                                <th class="p-4 font-black text-slate-400 uppercase tracking-widest">SĐT</th>
+                                <th class="p-4 font-black text-slate-400 uppercase tracking-widest">Email</th>
+                                <th class="p-4 font-black text-slate-400 uppercase tracking-widest text-center">Tuổi</th>
+                                <th class="p-4 font-black text-slate-400 uppercase tracking-widest text-center">Trạm</th>
+                                <th class="p-4 font-black text-slate-400 uppercase tracking-widest text-center">Mã Quà</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-list" class="divide-y divide-slate-50 font-medium text-slate-700">
+                            <tr><td colspan="6" class="p-20 text-center text-slate-300 italic font-bold">Đang lấy dữ liệu từ máy chủ...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer với nút Admin rõ ràng -->
+        <footer class="p-8 flex flex-col items-center opacity-40 hover:opacity-100 transition-opacity">
+            <div id="admin-trigger" class="flex items-center gap-2 text-slate-500 cursor-pointer select-none border border-slate-200 px-4 py-2 rounded-full bg-slate-50 shadow-sm active:scale-95 transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd" />
+                </svg>
+                <span class="text-[9px] font-black uppercase tracking-[0.2em]">Quản trị hệ thống</span>
+            </div>
+        </footer>
+
+        <!-- Admin Login Modal -->
+        <div id="admin-modal" class="hidden fixed inset-0 z-[150] bg-purple-950/90 backdrop-blur-md flex items-center justify-center p-8">
+            <div class="bg-white p-10 rounded-[3rem] w-full max-w-xs text-center shadow-2xl">
+                <h3 class="text-xl font-black text-slate-800 uppercase mb-6 italic">Đăng nhập Admin</h3>
+                <input type="password" id="admin-pin" placeholder="Nhập mã PIN" class="w-full p-5 bg-slate-50 rounded-2xl mb-6 text-center font-black tracking-[0.8em] text-2xl outline-none border-2 border-transparent focus:border-purple-600 text-purple-900">
+                <div class="flex gap-3">
+                    <button id="btn-cancel-admin" class="flex-1 py-4 text-slate-400 font-black uppercase text-[10px]">Đóng</button>
+                    <button id="btn-verify-admin" class="flex-1 bg-purple-700 text-white py-4 rounded-2xl font-black uppercase text-[10px] shadow-xl">Vào Hệ Thống</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Firebase SDK Modular -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, doc, getDoc, collection, onSnapshot, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+        // --- Cấu hình ---
+        const STORES = {
+            'c1': 'The Coffee House - LVS',
+            'c2': 'Highlands Coffee - Pasteur',
+            'c3': 'Starbucks - Nguyễn Huệ',
+            'c4': 'Bamos Coffee - Gò Vấp',
+            'c5': 'Phúc Long - Bitexco'
+        };
+
+        const config = JSON.parse(__firebase_config);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'listerine-v6000-safe';
+        const app = initializeApp(config);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        let currentUser = null;
+        let currentStoreId = 'c1';
+        let adminDataList = [];
+
+        // --- DOM Elements ---
+        const views = {
+            loading: document.getElementById('view-loading'),
+            register: document.getElementById('view-register'),
+            success: document.getElementById('view-success'),
+            admin: document.getElementById('view-admin'),
+            adminModal: document.getElementById('admin-modal')
+        };
+
+        const showView = (name) => {
+            Object.keys(views).forEach(key => views[key].classList.add('hidden'));
+            views[name].classList.remove('hidden');
+        };
+
+        // --- Khởi chạy ---
+        const start = async () => {
+            const params = new URLSearchParams(window.location.search);
+            const s = params.get('store');
+            if (s && STORES[s]) currentStoreId = s;
+            document.getElementById('store-name-display').innerText = STORES[currentStoreId];
+
+            showView('loading');
+            document.getElementById('loading-text').innerText = "Đang kết nối hệ thống an toàn...";
+
+            try {
+                let cred;
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    cred = await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    cred = await signInAnonymously(auth);
+                }
+                currentUser = cred.user;
+
+                // Kiểm tra local cache (tầng 1)
+                const local = localStorage.getItem(`lis_reg_${appId}`);
+                if (local) {
+                    renderSuccess(JSON.parse(local));
+                } else {
+                    // Kiểm tra server (tầng 2)
+                    const path = `artifacts/${appId}/public/data/devices/${currentUser.uid}`;
+                    const snap = await getDoc(doc(db, path));
+                    if (snap.exists()) {
+                        const data = snap.data();
+                        localStorage.setItem(`lis_reg_${appId}`, JSON.stringify(data));
+                        renderSuccess(data);
+                    } else {
+                        showView('register');
+                    }
+                }
+            } catch (err) {
+                console.error("Init Error:", err);
+                showView('register');
+            }
+        };
+
+        const renderSuccess = (data) => {
+            document.getElementById('display-code').innerText = data.giftCode;
+            document.getElementById('success-store-name').innerText = data.storeName;
+            showView('success');
+        };
+
+        // --- Xử lý Đăng Ký ---
+        document.getElementById('reg-form').onsubmit = async (e) => {
+            e.preventDefault();
+            if (!currentUser) {
+                alert("Hệ thống đang bận, vui lòng thử lại sau vài giây.");
+                return;
+            }
+
+            const phone = document.getElementById('input-phone').value.trim();
+            const email = document.getElementById('input-email').value.trim() || 'N/A';
+            const age = document.getElementById('input-age').value;
+            const errorBox = document.getElementById('msg-error');
+
+            if (!/^\d{10,11}$/.test(phone)) {
+                errorBox.innerText = "Số điện thoại không hợp lệ (cần 10-11 số).";
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            errorBox.classList.add('hidden');
+            showView('loading');
+            document.getElementById('loading-text').innerText = "Đang lưu trữ dữ liệu an toàn...";
+
+            try {
+                const base = `artifacts/${appId}/public/data`;
+                
+                // 1. Kiểm tra trùng SĐT trên server
+                const phoneRef = doc(db, base, 'phones', phone);
+                const phoneSnap = await getDoc(phoneRef);
+                if (phoneSnap.exists()) throw new Error("Số điện thoại này đã nhận quà rồi!");
+
+                // 2. Kiểm tra thiết bị trên server (Double Check)
+                const deviceRef = doc(db, base, 'devices', currentUser.uid);
+                const deviceSnap = await getDoc(deviceRef);
+                if (deviceSnap.exists()) {
+                    const data = deviceSnap.data();
+                    localStorage.setItem(`lis_reg_${appId}`, JSON.stringify(data));
+                    renderSuccess(data);
+                    return;
+                }
+
+                // 3. Tạo dữ liệu
+                const giftCode = 'LIS' + Math.random().toString(36).substring(2, 7).toUpperCase();
+                const payload = {
+                    phone, email, age, giftCode,
+                    storeId: currentStoreId,
+                    storeName: STORES[currentStoreId],
+                    uid: currentUser.uid,
+                    createdAt: serverTimestamp()
+                };
+
+                // 4. Batch write (Tất cả hoặc không)
+                const batch = writeBatch(db);
+                batch.set(doc(db, base, 'registrations', giftCode), payload);
+                batch.set(doc(db, base, 'phones', phone), { uid: currentUser.uid, usedAt: serverTimestamp() });
+                batch.set(doc(db, base, 'devices', currentUser.uid), payload);
+
+                await batch.commit();
+
+                // 5. Thành công: Lưu local & Đổi giao diện
+                localStorage.setItem(`lis_reg_${appId}`, JSON.stringify(payload));
+                renderSuccess(payload);
+
+            } catch (err) {
+                console.error("Submit Error:", err);
+                showView('register');
+                errorBox.innerText = err.message || "Lỗi kết nối máy chủ. Vui lòng thử lại.";
+                errorBox.classList.remove('hidden');
+            }
+        };
+
+        // --- Admin Dashboard ---
+        document.getElementById('admin-trigger').onclick = () => showView('adminModal');
+        document.getElementById('btn-cancel-admin').onclick = () => showView('register');
+        document.getElementById('btn-close-admin').onclick = () => showView('register');
+
+        document.getElementById('btn-verify-admin').onclick = () => {
+            const pin = document.getElementById('admin-pin').value;
+            if (pin === "2026") {
+                document.getElementById('admin-pin').value = "";
+                showView('admin');
+                initAdminSync();
+            } else {
+                alert("Mã PIN không chính xác!");
+                document.getElementById('admin-pin').value = "";
+            }
+        };
+
+        const initAdminSync = () => {
+            const path = `artifacts/${appId}/public/data/registrations`;
+            onSnapshot(collection(db, path), (snap) => {
+                adminDataList = snap.docs.map(d => d.data());
+                adminDataList.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+                
+                document.getElementById('admin-count').innerText = `Dữ liệu realtime: ${adminDataList.length} / 6.000 chai`;
+                
+                const list = document.getElementById('admin-list');
+                if (adminDataList.length === 0) {
+                    list.innerHTML = '<tr><td colspan="6" class="p-20 text-center text-slate-300 italic font-bold">Chưa có lượt đăng ký nào được ghi nhận.</td></tr>';
+                    return;
+                }
+
+                list.innerHTML = adminDataList.map(d => {
+                    const dateStr = d.createdAt?.toDate().toLocaleString('vi-VN') || 'Đang đồng bộ...';
+                    return `
+                        <tr class="hover:bg-slate-50 transition-colors border-b border-slate-50 text-[10px]">
+                            <td class="p-4 font-medium text-slate-400">${dateStr}</td>
+                            <td class="p-4 font-black text-slate-800">${d.phone}</td>
+                            <td class="p-4 font-bold text-slate-500">${d.email}</td>
+                            <td class="p-4 text-center font-bold text-slate-500">${d.age}</td>
+                            <td class="p-4 text-center text-purple-600 font-extrabold uppercase">${d.storeName.split(' - ')[0]}</td>
+                            <td class="p-4 text-center"><span class="bg-purple-50 text-purple-900 px-3 py-1.5 rounded-lg font-black font-mono border border-purple-100">${d.giftCode}</span></td>
+                        </tr>
+                    `;
+                }).join('');
+            });
+        };
+
+        document.getElementById('btn-export').onclick = () => {
+            if (adminDataList.length === 0) return;
+            let csv = "\uFEFFThời gian,Số điện thoại,Email,Độ tuổi,Trạm,Mã nhận quà\n";
+            adminDataList.forEach(d => {
+                const date = d.createdAt?.toDate().toLocaleString('vi-VN') || 'N/A';
+                csv += `"${date}","'${d.phone}","${d.email}","${d.age}","${d.storeName}","${d.giftCode}"\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = `LISTERINE_REPORT_${new Date().toISOString().slice(0,10)}.csv`;
+            link.click();
+        };
+
+        // Trick xóa cache để test (Double Click Logo)
+        document.getElementById('logo-trigger').ondblclick = () => {
+            if(confirm("Xóa lịch sử trên thiết bị này để đăng ký thử bằng SĐT khác? (Dữ liệu trên máy chủ sẽ không bị ảnh hưởng)")) {
+                localStorage.removeItem(`lis_reg_${appId}`);
+                window.location.reload();
+            }
+        };
+
+        start();
+    </script>
+</body>
+</html>
